@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ArchTales · Brand kit</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f7f0;color:#273d39;font:16px/1.6 system-ui,sans-serif;margin:0}
+main{max-width:1200px;margin:auto;padding:30px 4vw 60px}h1,h2{font:normal 44px/1 Georgia;letter-spacing:-.04em;margin:.4em 0}h2{font-size:32px}header,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}small{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.17em;color:#984b34}nav{justify-content:flex-start;padding:16px 0}button,label{background:#eee8de;border:1px solid #d9d8c9;border-radius:5px;color:inherit;padding:10px 16px;cursor:pointer;font:inherit}button[aria-pressed=true],label{background:#273d39;color:#fff}button:hover,label:hover{box-shadow:0 0 0 2px #a1aa95}button:disabled{opacity:.5;cursor:default}#input{width:1px;height:1px;position:absolute;opacity:0}label:focus-within{outline:3px solid #984b34}#save{background:#85472f;color:white}canvas{display:block;max-width:100%;max-height:48vh;margin:0 auto;box-shadow:0 5px 24px #483a3422}article{border-top:1px solid #d9d8c9;margin-top:30px;padding-top:16px}#hint{margin:10px 0}aside{margin:22px 0}#pal{display:flex;gap:8px;flex-wrap:wrap}#pal span{border-top:20px solid var(--tone);padding:.25rem .7rem;font:14px/2 monospace}p{max-width:76ch}dt{font-weight:600}dd{margin:0 0 10px}a{color:inherit}
+</style></head>
+<body><main>
+<header><div><small>ArchTales &nbsp; / &nbsp; Studio resources</small><h1>Brand kit</h1></div>
+<label>Choose artwork<input id="input" type="file" accept="image/png,image/jpeg,image/webp"></label></header>
+<p id="hint" role="status">Choose the original three-panel master with ivory margins for the banner. The artwork stays on this device.</p>
+<nav id="tools" aria-label="Select an asset"></nav>
+<canvas id="sheet" aria-label="Export preview"></canvas>
+<aside><strong id="details"></strong><button id="save">Save PNG</button></aside>
+<article><h2>Every Building Tells a Story.</h2><p>Use the arch and stair at small sizes. Keep the full name on the banner, receipt and printed card. Pair a street view with an interior and a close detail, keeping the horizon and the frame spacing even.</p>
+<div id="pal"></div><p>Use the serif wordmark for the shop name and a plain sans serif for descriptions. The export uses Georgia and Arial so it works offline. For print layouts use Cormorant Garamond and DM Sans.</p></article>
+<article><h2>Five collections</h2><dl>
+<dt>Guggenheim Museum · Dusty Rose &amp; Sage</dt><dd>Street, skylight and spiral. Place the skylight between the two outside views.</dd>
+<dt>Fallingwater · Contemporary Neutral</dt><dd>Follow the terraces to the narrow stair above the stream.</dd>
+<dt>Taliesin West · Vintage Desert Blue</dt><dd>Carry a line of red from the pool to the great room and cactus garden.</dd>
+<dt>Robie House · Japanese Ink &amp; Clay</dt><dd>Balance long bands of brick with winter branches.</dd>
+<dt>Norman Lykes House · Bauhaus Ochre</dt><dd>Repeat the circle from a small window to the lounge.</dd></dl></article>
+<script>
+const el=id=>document.getElementById(id), c=el('sheet'),ctx=c.getContext('2d');
+const paper='#f9f7f0',taupe='#635750',clay='#984b34',ink='#273d39',ivory='#d9d8c9';
+const sizes={Logo:[1000,1000],Banner:[3200,800],Receipt:[760,100],Profile:[800,800],Insert:[1800,1200],Wordmark:[1800,480]};
+let art=null,mode='Logo';
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function type(str,x,y,size,color,font='Georgia',tracking=0){
+ ctx.font=size+'px '+font;ctx.letterSpacing=tracking+'px';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y);
+}
+function mark(x,y,h,color=taupe,step=clay){
+ ctx.save();ctx.translate(x-h*25/60,y-h/2);ctx.scale(h/60,h/60);ctx.fillStyle=color;
+ ctx.fill(new Path2D('M0 60V25a25 25 0 0 1 50 0v35H39V25a14 14 0 0 0-28 0v35Z'));
+ ctx.fillStyle=step;ctx.fill(new Path2D('M14 60v-7h7v-7h7v-7h8v21Z'));ctx.restore();
+}
+function frame(x,n){
+ const y=132,w=382,h=536;ctx.save();ctx.shadowBlur=32;ctx.shadowColor='#3d271a42';ctx.shadowOffsetY=18;ctx.shadowOffsetX=5;
+ box(x,y,w,h,'#593a27');ctx.restore();
+ const wood=ctx.createLinearGradient(x,0,x+w,0);wood.addColorStop(0,'#865236');wood.addColorStop(.43,'#a5724d');wood.addColorStop(1,'#71462d');
+ box(x+2,y+2,w-4,h-4,wood);box(x+11,y+11,w-22,h-22,'#503424');box(x+14,y+14,w-28,h-28,'#e8decc');box(x+16,y+17,w-31,h-32,'#fffdf6');
+ if(art){let W=art.width,H=art.height;ctx.drawImage(art,W*[.022,.347,.672][n],H*.042,W*.306,H*.916,x+41,y+43,300,450)}
+ else {box(x+41,y+43,300,450,['#a1aa95','#e5c4ad','#c59182'][n]);type('0'+(n+1),x+w/2,405,80,paper)}
+}
+function render(){
+ const [w,h]=sizes[mode];c.width=w;c.height=h;ctx.imageSmoothingQuality='high';box(0,0,w,h,'#f8f3e9');
+ if(mode==='Logo'){box(0,0,w,h,ivory);mark(500,490,675)}
+ if(mode==='Profile'){box(0,0,w,h,ink);mark(400,394,445,paper,'#e5c4ad')}
+ if(mode==='Banner'){
+  type('ArchTales',850,359,226,'#4a382c','Georgia',-10);
+  type('Architectural Art Prints & Gallery Wall Sets',850,507,48,'#514439','Arial',.25);
+  [1565,1999,2433].forEach(frame);
+ }
+ if(mode==='Receipt'){
+  mark(59,49,62);type('ArchTales',190,51,43,taupe,'Georgia',-1.7);
+  box(312,27,1,46,'#c2b2a2');type('Every Building Tells a Story.',525,52,25,ink);
+ }
+ if(mode==='Wordmark'){mark(300,236,296);type('ArchTales',1030,264,257,taupe,'Georgia',-11)}
+ if(mode==='Insert'){
+  mark(900,225,212);type('ArchTales',900,434,125,taupe,'Georgia',-5);
+  type('A view to come home to',900,665,83,ink);
+  type('Thank you for choosing ArchTales. We hope you notice',900,806,47,ink,'Arial');
+  type('something new each time you pass this piece.',900,875,47,ink,'Arial');
+  type('ARCHTALES.ETSY.COM',900,1065,30,clay,'Arial',6);
+ }
+ el('save').disabled=mode==='Banner'&&!art;
+ el('details').textContent=mode+'   ·   '+w+' × '+h+' px';
+ for(let b of el('tools').children)b.setAttribute('aria-pressed',b.textContent===mode);
+}
+for(const name of Object.keys(sizes)){const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{mode=name;render()};el('tools').append(btn)}
+for(const color of [paper,ivory,taupe,ink,clay,'#c59182','#e5c4ad','#a1aa95']){let chip=document.createElement('span');chip.style.setProperty('--tone',color);chip.textContent=color.toUpperCase();el('pal').append(chip)}
+el('input').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const img=await createImageBitmap(f);if(Math.abs(img.width/img.height-2)>.04||img.width<1200)throw Error();
+ art?.close();art=img;mode='Banner';render();el('hint').textContent='Local preview ready. Check all three print edges before saving.'}
+ catch{el('hint').textContent='Choose a 2 to 1 three-panel master at least 1200 pixels wide.'}
+};
+el('save').onclick=async()=>{
+ const file='ArchTales-'+mode+'-'+c.width+'x'+c.height+'.png';
+ try{
+ const handle=await window.showSaveFilePicker({id:'archtales',suggestedName:file,types:[{description:'PNG artwork',accept:{'image/png':['.png']}}]});
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+ const out=await handle.createWritable();await out.write(blob);await out.close();el('hint').textContent='Saved '+handle.name;
+ }catch(err){el('hint').textContent=err.name==='AbortError'?'Save cancelled.':'Use the preview’s right-click menu to save the image as a PNG.'}
+};render();
+</script></main></body></html>
