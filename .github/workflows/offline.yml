@@ -1,0 +1,21 @@
+name: Offline checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'studio.py'
+      - 'test_studio.py'
+      - '.github/workflows/offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate owner client against mock data
+        run: python3 -m unittest -v test_studio
