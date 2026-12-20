@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ArchTales · Listing Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f7f0;color:#273d39;font:16px/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:1160px;padding:5vh 6vw}
+header,footer,article{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+header{padding-bottom:24px;border-bottom:1px solid #d9d8c9}
+.brand{display:flex;align-items:center;gap:.65rem;font:34px Georgia,serif;color:#554a43;letter-spacing:-1.4px}
+a{color:inherit;text-underline-offset:4px}
+article{min-height:56vh;padding:6vh 0}section{max-width:510px;flex:1;min-width:0}
+small{letter-spacing:.19em;color:#884b36;text-transform:uppercase;font:600 12px/1.5 system-ui,sans-serif}
+h1{font:normal clamp(3rem,6.5vw,5.7rem)/1.01 Georgia,serif;letter-spacing:-.055em;margin:.22em 0 .36em}
+p{max-width:48ch;margin:.8rem 0}button{background:#273d39;color:white;border:0;border-radius:4px;padding:14px 24px;font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #984b34;outline-offset:5px}textarea{width:100%;padding:14px;resize:none}
+.art{width:32%;max-width:304px}footer{align-items:flex-start;border-top:1px solid #d9d8c9;padding-top:18px;color:#635750;font-size:13px}footer p{max-width:54ch}
+@media(max-width:700px){.brand{font-size:26px}article,footer{flex-direction:column;align-items:flex-start;gap:1rem}article{min-height:auto}.art{width:52%;align-self:center}header a{font-size:13px}footer p{margin:.25em 0}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg width="33" height="42" viewBox="0 0 54 64" aria-hidden="true"><path fill="#635750" d="M2 62V27a25 25 0 0 1 50 0v35H41V27a14 14 0 0 0-28 0v35Z"/><path fill="#984b34" d="M16 62v-7h7v-7h7v-7h8v21Z"/></svg>ArchTales</div><a href="https://www.etsy.com/shop/ArchTales" rel="noreferrer">Visit the shop ↗</a></header>
+<article><section>
+<small>ArchTales &nbsp; / &nbsp; Owner access</small>
+<h1 id="title">Listing Studio</h1>
+<p id="message">A private tool for preparing architectural art prints and gallery wall sets for the ArchTales shop.</p>
+<p id="guide">Start sign-in from the listing tool. After you approve access on Etsy, return here to collect your one-time response.</p>
+<button type="button" id="copy" hidden>Copy sign-in response</button>
+<textarea id="manual" aria-label="One-time sign-in response" rows="4" readonly hidden></textarea>
+<p id="status" role="status"></p>
+</section>
+<svg class="art" viewBox="0 0 300 344" role="img" aria-label="Study of a spiral museum in terracotta, peach and sage">
+<defs><clipPath id="arch"><path d="M8 335V150a142 142 0 1 1 284 0v185Z"/></clipPath></defs>
+<g clip-path="url(#arch)"><path fill="#afb9a7" d="M0 0h300v340H0z"/><circle fill="#f6e6ca" cx="202" cy="79" r="32"/>
+<path fill="#633f34" d="M-10 172Q145 73 281 168L253 314H-10Z"/>
+<path fill="#efc4a1" d="M-10 145Q145 55 286 154L281 190Q148 94-10 187ZM-10 202Q146 106 280 200L275 229Q145 140-10 235ZM-10 249Q149 154 273 240L268 269Q143 187-10 279ZM-10 293Q140 202 266 280L260 316L-10 340Z"/>
+<path fill="#bd7253" d="M-10 218L283 340H-10Z"/><path fill="#f6d7b1" d="M170 340Q276 241 310 262V340Z"/></g>
+</svg></article>
+<footer><p>For the ArchTales shop owner only. This page does not exchange tokens or save responses in browser storage. GitHub Pages hosts it and may log requests. <a href="https://www.etsy.com/shop/ArchTales#about" rel="noreferrer">Contact ArchTales</a></p>
+<p>The term Etsy is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</p></footer>
+</main>
+<script>
+(()=>{
+  const query = new URLSearchParams(location.search);
+  if (!location.search && !location.hash) return;
+  history.replaceState(null, '', location.pathname);
+  const by = id => document.getElementById(id);
+  const button = by('copy'), manual = by('manual'), status = by('status');
+  by('guide').hidden = true;
+  if (query.has('error') || ['state','code'].some(k => query.getAll(k).length !== 1 || !query.get(k) || query.get(k).length > 2048)) {
+    by('title').textContent = 'Sign-in incomplete';
+    by('message').textContent = 'Start again from your listing tool. No listings have changed.';
+    return;
+  }
+  let result = JSON.stringify({code:query.get('code'),state:query.get('state')});
+  by('title').textContent = 'Return to the studio';
+  by('message').textContent = 'Paste this single-use response into the private prompt where you began. Never share it in chat or on GitHub.';
+  button.hidden = false;
+  const clear = () => {result = ''; manual.value = ''; manual.hidden = true; button.hidden = true};
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(result);
+      clear();
+      status.textContent = 'Copied. Paste the response into your private prompt and close this tab.';
+    } catch {
+      manual.value = result; manual.hidden = false; manual.select();
+      status.textContent = 'Copy the selected response and paste it into your private prompt.';
+    }
+  };
+  window.addEventListener('pagehide', clear);
+  setTimeout(() => {clear(); status.textContent = 'Response cleared for privacy. Start again if needed.'}, 180000);
+})();
+</script>
+</body>
+</html>
